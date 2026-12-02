@@ -1,0 +1,131 @@
+"use client";
+import { useMemo, useState } from "react";
+import { filterPoints, type Point } from "@/lib/archive";
+
+type Month = { year: string; month: string; sets: { set: string; points: Point[] }[] };
+
+export default function ArchiveList({ months }: { months: Month[] }) {
+  const [year, setYear] = useState(months[0]?.year ?? "");
+  const [month, setMonth] = useState(months[0]?.month ?? "");
+  const [set, setSet] = useState("");
+  const [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+
+  const monthOptions = months.filter((m) => m.year === year);
+  const sets = months.find((m) => m.year === year && m.month === month)?.sets ?? [];
+  const current = sets.find((s) => s.set === set);
+
+  // Keys include the original index so identical text in two sets stays two selections.
+  const textOf = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const m of months)
+      for (const s of m.sets)
+        s.points.forEach((p, i) => map.set(`${m.year}|${m.month}|${s.set}|${i}`, p.text));
+    return map;
+  }, [months]);
+
+  const visible = useMemo(() => {
+    const pts = current?.points ?? [];
+    const base = `${year}|${month}|${set}`;
+    const keys = new Map(pts.map((p, i) => [p, `${base}|${i}`]));
+    return filterPoints(pts, query).map((point) => ({ key: keys.get(point)!, point }));
+  }, [current, query, year, month, set]);
+
+  function toggle(key: string) {
+    const next = new Set(picked);
+    next.has(key) ? next.delete(key) : next.add(key);
+    setPicked(next);
+  }
+
+  async function copy() {
+    const text = [...picked]
+      .map((k) => textOf.get(k))
+      .filter((t): t is string => !!t)
+      .map((t) => `• ${t}`)
+      .join("\n");
+    await navigator.clipboard.writeText(text);
+  }
+
+  return (
+    <div className="mt-5 space-y-2">
+      <select
+        aria-label="Year"
+        value={year}
+        onChange={(e) => {
+          const y = e.target.value;
+          setYear(y);
+          setMonth(months.find((m) => m.year === y)?.month ?? "");
+          setSet("");
+        }}
+        className="w-full rounded-xl glass px-4 py-3 text-sm"
+      >
+        {[...new Set(months.map((m) => m.year))].map((y) => (
+          <option key={y} value={y} className="bg-ink-900">{y}</option>
+        ))}
+      </select>
+
+      <select
+        aria-label="Month"
+        value={month}
+        onChange={(e) => {
+          setMonth(e.target.value);
+          setSet("");
+        }}
+        className="w-full rounded-xl glass px-4 py-3 text-sm"
+      >
+        {monthOptions.map((m) => (
+          <option key={m.month} value={m.month} className="bg-ink-900">{m.month}</option>
+        ))}
+      </select>
+
+      <select
+        aria-label="Prayer focus"
+        value={set}
+        onChange={(e) => setSet(e.target.value)}
+        className="w-full rounded-xl glass px-4 py-3 text-sm"
+      >
+        <option value="" className="bg-ink-900">Select Prayer Focus</option>
+        {sets.map((s) => (
+          <option key={s.set} value={s.set} className="bg-ink-900">{s.set}</option>
+        ))}
+      </select>
+
+      <input
+        aria-label="Search prayer points"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder="Search prayer points…"
+        className="w-full rounded-xl glass px-4 py-3 text-sm placeholder:text-muted"
+      />
+
+      <ul className="space-y-2 pt-2">
+        {visible.map(({ key, point }) => (
+          <li key={key} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[.035] p-4">
+            <input
+              type="checkbox"
+              aria-label={point.text}
+              checked={picked.has(key)}
+              onChange={() => toggle(key)}
+              className="mt-1 h-4 w-4 accent-[#F5891E]"
+            />
+            <div>
+              <p className="text-[13px] leading-relaxed text-[#f4ebdd]">{point.text}</p>
+              {point.scripture && (
+                <small className="mt-1 block text-[10px] text-[#9c8878]">{point.scripture}</small>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {picked.size > 0 && (
+        <button
+          onClick={copy}
+          className="fixed inset-x-6 bottom-24 rounded-2xl bg-fire py-3.5 text-sm font-bold text-[#20100a]"
+        >
+          Copy {picked.size} to WhatsApp
+        </button>
+      )}
+    </div>
+  );
+}
