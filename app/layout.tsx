@@ -1,20 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, DM_Sans } from "next/font/google";
+import { Great_Vibes, Goldman } from "next/font/google";
 import "./globals.css";
 import TabBar from "@/components/TabBar";
 
-const display = Cinzel({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display" });
-const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans" });
+const script = Great_Vibes({ subsets: ["latin"], weight: ["400"], variable: "--font-script" });
+const goldman = Goldman({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-display" });
 
 export const metadata: Metadata = {
   title: "Burning Bush Altar",
   description: "Setting Men Ablaze and Returning them with An Encounter as gods.",
 };
-export const viewport: Viewport = { themeColor: "#0A0705", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = {
+  themeColor: "#141414",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" className={`${script.variable} ${goldman.variable}`}>
       <body className="bg-ink-900 text-body font-sans pb-28">
         {children}
         <TabBar />
