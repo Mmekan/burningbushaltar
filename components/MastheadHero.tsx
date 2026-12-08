@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 const MIN_LOADER_MS = 2000; // brand the wait instead of showing a stall
@@ -77,12 +76,6 @@ export default function MastheadHero() {
         <p className="mx-auto mt-4 max-w-[600px] text-base text-white/90 sm:text-xl">
           Setting Men Ablaze and Returning them with An Encounter as gods.
         </p>
-        <Link
-          href="/experience"
-          className="masthead-title mt-8 inline-flex items-center gap-2 rounded-full bg-fire px-6 py-3.5 text-[13.5px] font-bold text-white shadow-[0_12px_30px_-8px_rgba(227,79,15,.65)]"
-        >
-          Experience More ›
-        </Link>
       </div>
 
       {/* 2s brand loader, gone once the video is real and 2s have passed */}

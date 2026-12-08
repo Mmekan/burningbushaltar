@@ -46,12 +46,12 @@ export function getPoints(year: string, month: string, set: string): Point[] {
   return m?.sets[set] ?? [];
 }
 
-export function getPrayerOfDay(): { text: string; set: string } {
+export function getPrayerOfDay(): { text: string; set: string; year: string; month: string } {
   const months = getMonths();
-  if (!months.length) return { text: "A word is being prepared for you.", set: "" };
+  if (!months.length) return { text: "A word is being prepared for you.", set: "", year: "", month: "" };
   const { year, month } = months[0];
   const sets = getSets(year, month);
   const set = sets[Math.floor(Math.random() * sets.length)] ?? "";
   const pts = getPoints(year, month, set);
-  return { text: pts[0]?.text ?? "A word is being prepared for you.", set };
+  return { text: pts[0]?.text ?? "A word is being prepared for you.", set, year, month };
 }

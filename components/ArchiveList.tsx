@@ -3,11 +3,15 @@ import { useMemo, useState } from "react";
 import { filterPoints, type Point } from "@/lib/archive";
 
 type Month = { year: string; month: string; sets: { set: string; points: Point[] }[] };
+type Initial = { year?: string; month?: string; set?: string };
 
-export default function ArchiveList({ months }: { months: Month[] }) {
-  const [year, setYear] = useState(months[0]?.year ?? "");
-  const [month, setMonth] = useState(months[0]?.month ?? "");
-  const [set, setSet] = useState("");
+export default function ArchiveList({ months, initial = {} }: { months: Month[]; initial?: Initial }) {
+  const valid = months.find((m) => m.year === initial.year && m.month === initial.month);
+  const [year, setYear] = useState(valid?.year ?? initial.year ?? months[0]?.year ?? "");
+  const [month, setMonth] = useState(valid?.month ?? initial.month ?? months[0]?.month ?? "");
+  const [set, setSet] = useState(
+    valid?.sets.some((s) => s.set === initial.set) ? initial.set! : ""
+  );
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
 
@@ -35,6 +39,14 @@ export default function ArchiveList({ months }: { months: Month[] }) {
     const next = new Set(picked);
     next.has(key) ? next.delete(key) : next.add(key);
     setPicked(next);
+  }
+
+  function selectAll() {
+    setPicked(new Set(visible.map((v) => v.key)));
+  }
+
+  function clearAll() {
+    setPicked(new Set());
   }
 
   async function copy() {
@@ -98,6 +110,21 @@ export default function ArchiveList({ months }: { months: Month[] }) {
         className="w-full rounded-xl glass px-4 py-3 text-sm placeholder:text-muted"
       />
 
+      {current && visible.length > 0 && (
+        <div className="flex gap-2 pt-3">
+          <button onClick={selectAll}
+            className="flex-1 rounded-xl border border-fire-1/40 bg-fire-1/15 py-2.5 text-sm font-bold text-fire-1">
+            Select all prayers
+          </button>
+          {picked.size > 0 && (
+            <button onClick={clearAll}
+              className="rounded-xl glass px-4 py-2.5 text-sm font-bold text-muted">
+              Clear
+            </button>
+          )}
+        </div>
+      )}
+
       <ul className="space-y-2 pt-2">
         {visible.map(({ key, point }) => (
           <li key={key} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[.035] p-4">
@@ -109,9 +136,9 @@ export default function ArchiveList({ months }: { months: Month[] }) {
               className="mt-1 h-4 w-4 accent-[#F5891E]"
             />
             <div>
-              <p className="text-[13px] leading-relaxed text-[#f4ebdd]">{point.text}</p>
+              <p className="text-base leading-relaxed text-[#f4ebdd]">{point.text}</p>
               {point.scripture && (
-                <small className="mt-1 block text-[10px] text-[#9c8878]">{point.scripture}</small>
+                <small className="mt-1.5 block text-xs text-[#b3a08e]">{point.scripture}</small>
               )}
             </div>
           </li>

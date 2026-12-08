@@ -1,7 +1,16 @@
-import { getMonths, getSets, getPoints } from "@/lib/prayers";
+import Link from "next/link";
+import { getMonths, getSets, getPoints, getPrayerOfDay } from "@/lib/prayers";
 import ArchiveList from "@/components/ArchiveList";
 
-export default function Archive() {
+export const revalidate = 0;
+
+export default async function Archive({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const sp = await searchParams;
+  const quick = getPrayerOfDay();
   const months = getMonths();
   const data = months.map(({ year, month }) => ({
     year,
@@ -11,7 +20,24 @@ export default function Archive() {
   return (
     <main className="px-4 pt-6">
       <h1 className="font-display text-3xl text-white">Prayer Archive</h1>
-      <ArchiveList months={data} />
+      {quick.set && (
+        <Link
+          href={`/archive?y=${quick.year}&m=${encodeURIComponent(quick.month)}&set=${encodeURIComponent(quick.set)}`}
+          className="mt-4 block rounded-3xl glass p-5 text-center"
+        >
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted">Quick prayer — tap to open the full list</p>
+          <p className="mt-2 text-base italic leading-relaxed text-white">“{quick.text}”</p>
+          <small className="mt-2 block text-xs text-fire-1">{quick.month} {quick.year}{quick.set ? ` · ${quick.set}` : ""}</small>
+        </Link>
+      )}
+      <ArchiveList
+        months={data}
+        initial={{
+          year: typeof sp.y === "string" ? sp.y : undefined,
+          month: typeof sp.m === "string" ? sp.m : undefined,
+          set: typeof sp.set === "string" ? sp.set : undefined,
+        }}
+      />
     </main>
   );
 }

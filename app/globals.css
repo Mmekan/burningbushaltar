@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant light (&:where(.light, .light *));
+
 @theme {
   --color-ink-900: #141414; /* original site used #1a1a1a; slightly darker so glass cards read */
   --color-ink-800: #1f1f1f;
@@ -25,3 +27,26 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-video { display: none; }
 }
+
+/* Light mode: html.light overrides the theme tokens; video/gradient backgrounds stay dark,
+   so white text inside them is exempted below. */
+.light {
+  --color-ink-900: #FAF5EA;
+  --color-ink-800: #ffffff;
+  --color-body: #241a12;
+  --color-muted: #6f5b4c;
+  --color-cream: #4B2E2A;
+}
+.light .glass { background: rgba(0,0,0,.05); border-color: rgba(0,0,0,.12); }
+.light .text-white { color: #241a12; }
+.light .text-white\/70, .light .text-white\/85, .light .text-white\/90 { color: rgba(36,26,18,.8); }
+.light .border-white\/10, .light .border-white\/15 { border-color: rgba(0,0,0,.15); }
+.light .bg-white\/\[\.035\] { background: rgba(0,0,0,.04); }
+.light .text-cream { color: #4B2E2A; }
+.light .bg-fire.text-white { color: #fff; } /* fire-gradient buttons keep white text in light mode */
+.light option { color: #241a12; background: #fff; }
+/* hero + experience sit on video with a dark overlay — keep their text white */
+.light header .text-white, .light header .text-white\/70, .light header .text-white\/90 { color: #fff; }
+main.relative .text-white, main.relative .text-white\/70, main.relative .text-white\/85,
+.video-bg .text-white, .video-bg .text-white\/80 { color: #fff; }
+.light .masthead-title { color: #fff; }

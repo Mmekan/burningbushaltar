@@ -1,6 +1,21 @@
 import { type Draft } from "./parse";
 
 const API = "https://api.github.com";
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+export function monthTarget(forMonth: string | undefined, now = new Date()): { year: string; month: string } {
+  if (!forMonth) return { year: String(now.getUTCFullYear()), month: MONTHS[now.getUTCMonth()] };
+  const idx = MONTHS.indexOf(forMonth);
+  // Past or current month stays in this year; a future-named month (e.g. FOR: January in December) means last year.
+  // Months within ~6 ahead of now mean next year (Dec asking FOR: January → Jan next year);
+  // anything older means last year. Wraparound-aware, unlike a raw index compare.
+  const nowIdx = now.getUTCMonth();
+  const diff = ((idx - nowIdx) % 12 + 12) % 12; // months since current, 0..11
+  // Any month not "current or up to 6 ahead" is in the past → last year.
+  const year = diff <= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  return { year: String(year), month: forMonth };
+}
 type MonthFile = { year: string; month: string; sets: Record<string, { text: string; scripture?: string }[]> };
 
 export async function commitPrayer(draft: Draft, now = new Date()): Promise<string> {
@@ -8,8 +23,9 @@ export async function commitPrayer(draft: Draft, now = new Date()): Promise<stri
   const token = process.env.GITHUB_TOKEN;
   if (!repo || !token) throw new Error("GitHub credentials are not configured");
 
-  const year = String(now.getFullYear());
-  const month = now.toLocaleString("en-US", { month: "long" });
+  const target = monthTarget(draft.for, now);
+  const year = target.year;
+  const month = target.month;
   const path = `content/prayers/${year}/${month}.json`;
   const url = `${API}/repos/${repo}/contents/${path}`;
   const headers = { authorization: `Bearer ${token}`, accept: "application/vnd.github+json" };
