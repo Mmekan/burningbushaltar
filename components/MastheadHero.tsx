@@ -1,12 +1,26 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-const MIN_LOADER_MS = 2000; // brand the wait instead of showing a stall
+const MIN_LOADER_MS = 0; // no artificial wait — show as soon as the video is ready
 
 export default function MastheadHero() {
   const [videoOk, setVideoOk] = useState(false);
   const [loaderDone, setLoaderDone] = useState(false);
   const hero = useRef<HTMLDivElement>(null);
+ const smallVideo = useRef<HTMLVideoElement>(null);
+ const mainVideo = useRef<HTMLVideoElement>(null);
+
+ useEffect(() => {
+ const tryPlay = (v: HTMLVideoElement | null) => {
+ if (!v) return;
+ v.muted = true;
+ v.defaultMuted = true;
+ const p = v.play();
+ if (p && typeof p.catch === "function") p.catch(() => {});
+ };
+ tryPlay(smallVideo.current);
+ tryPlay(mainVideo.current);
+ }, []);
 
   useEffect(() => {
     const t = setTimeout(() => setLoaderDone(true), MIN_LOADER_MS);
@@ -46,25 +60,27 @@ export default function MastheadHero() {
       />
       {/* stage 2 — 58KB blurred proxy, fades in while the real video downloads */}
       <video
+        ref={smallVideo}
         autoPlay
         muted
         loop
         playsInline
         aria-hidden
         onCanPlay={() => setVideoOk(true)}
-        className={`hero-video absolute inset-0 h-full w-full scale-110 object-cover blur-md transition-opacity duration-700 ${videoOk ? "opacity-[.58]" : "opacity-0"}`}
+        className={`hero-video absolute inset-0 h-full w-full scale-110 object-cover blur-md transition-opacity duration-700 ${videoOk ? "opacity-[.58]" : "opacity-[.7]"}`}
       >
         <source src="/media/bbvideo-small.mp4" type="video/mp4" />
       </video>
       {/* stage 3 — original video layer, BBCSS.css:76-86 */}
       <video
+        ref={mainVideo}
         autoPlay
         muted
         loop
         playsInline
         preload="auto"
         aria-hidden
-        className={`hero-video absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${ready ? "opacity-[.58]" : "opacity-0"}`}
+        className={`hero-video absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${ready ? "opacity-[.58]" : "opacity-[.7]"}`}
       >
         <source src="/media/bbvideo.mp4" type="video/mp4" />
       </video>
@@ -81,7 +97,7 @@ export default function MastheadHero() {
       {/* 2s brand loader, gone once the video is real and 2s have passed */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-ink-900 transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
+        className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-ink-900/30 transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
       >
         <div className="animate-pulse font-script text-4xl tracking-[3px] text-fire-1">Burning Bush Altar</div>
       </div>
