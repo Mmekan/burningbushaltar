@@ -136,9 +136,9 @@ export default function ArchiveList({ months, initial = {} }: { months: Month[];
               className="mt-1 h-4 w-4 accent-[#F5891E]"
             />
             <div>
-              <p className="text-base leading-relaxed text-[#f4ebdd]">{point.text}</p>
+              <p className="text-base leading-relaxed text-body">{point.text}</p>
               {point.scripture && (
-                <small className="mt-1.5 block text-xs text-[#b3a08e]">{point.scripture}</small>
+                <small className="mt-1.5 block text-xs text-muted">{point.scripture}</small>
               )}
             </div>
           </li>
