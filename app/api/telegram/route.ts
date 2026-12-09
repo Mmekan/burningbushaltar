@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     const [, action, id] = String(update.callback_query.data ?? "").split("|");
     const stored = await kv.get<string>(draftKey(id));
     await kv.del(draftKey(id));
-const draft: Draft | null = stored ? JSON.parse(stored) : null;
+const draft: Draft | null = stored ? (typeof stored === "string" ? JSON.parse(stored) : stored) : null;
     if (!draft) {
       await send(chatId, "Draft expired — send it again.");
       return ok();
