@@ -69,7 +69,7 @@ export default function ArchiveList({ months, initial = {} }: { months: Month[];
           setMonth(months.find((m) => m.year === y)?.month ?? "");
           setSet("");
         }}
-        className="w-full rounded-xl glass px-4 py-3 text-sm"
+        className="w-full max-w-full rounded-xl glass px-3 py-2.5 text-xs"
       >
         {[...new Set(months.map((m) => m.year))].map((y) => (
           <option key={y} value={y} className="bg-ink-900">{y}</option>
@@ -83,7 +83,7 @@ export default function ArchiveList({ months, initial = {} }: { months: Month[];
           setMonth(e.target.value);
           setSet("");
         }}
-        className="w-full rounded-xl glass px-4 py-3 text-sm"
+        className="w-full max-w-full rounded-xl glass px-3 py-2.5 text-xs"
       >
         {monthOptions.map((m) => (
           <option key={m.month} value={m.month} className="bg-ink-900">{m.month}</option>
@@ -94,7 +94,7 @@ export default function ArchiveList({ months, initial = {} }: { months: Month[];
         aria-label="Prayer focus"
         value={set}
         onChange={(e) => setSet(e.target.value)}
-        className="w-full rounded-xl glass px-4 py-3 text-sm"
+        className="w-full max-w-full rounded-xl glass px-3 py-2.5 text-xs"
       >
         <option value="" className="bg-ink-900">Select Prayer Focus</option>
         {sets.map((s) => (
@@ -107,7 +107,7 @@ export default function ArchiveList({ months, initial = {} }: { months: Month[];
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search prayer points…"
-        className="w-full rounded-xl glass px-4 py-3 text-sm placeholder:text-muted"
+        className="w-full max-w-full rounded-xl glass px-4 py-3 text-base placeholder:text-muted"
       />
 
       {current && visible.length > 0 && (

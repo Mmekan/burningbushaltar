@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getMonths, getSets, getPoints, getPrayerOfDay } from "@/lib/prayers";
 import ArchiveList from "@/components/ArchiveList";
 
-export const revalidate = 0;
+export const revalidate = 3600;
 
 export default async function Archive({
   searchParams,

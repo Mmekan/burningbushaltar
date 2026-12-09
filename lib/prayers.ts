@@ -49,9 +49,15 @@ export function getPoints(year: string, month: string, set: string): Point[] {
 export function getPrayerOfDay(): { text: string; set: string; year: string; month: string } {
   const months = getMonths();
   if (!months.length) return { text: "A word is being prepared for you.", set: "", year: "", month: "" };
-  const { year, month } = months[0];
-  const sets = getSets(year, month);
-  const set = sets[Math.floor(Math.random() * sets.length)] ?? "";
-  const pts = getPoints(year, month, set);
-  return { text: pts[0]?.text ?? "A word is being prepared for you.", set, year, month };
+  // Daily random: one pick per UTC day, stable for the whole day.
+  const day = Math.floor(Date.now() / 86400000);
+  const entries: { set: string; year: string; month: string; point: Point }[] = [];
+  for (const m of months)
+    for (const s of getSets(m.year, m.month))
+      for (const p of getPoints(m.year, m.month, s))
+        entries.push({ set: s, year: m.year, month: m.month, point: p });
+  if (!entries.length) return { text: "A word is being prepared for you.", set: "", year: "", month: "" };
+  let idx = ((day * 2654435761) % 4294967296 + 4294967296) % entries.length;
+  const e = entries[idx];
+  return { text: e.point.text, set: e.set, year: e.year, month: e.month };
 }

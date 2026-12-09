@@ -1,3 +1,4 @@
+export const revalidate = 15;
 import { getRhema } from "@/lib/rhema";
 import MastheadHero from "@/components/MastheadHero";
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-const MIN_LOADER_MS = 0; // no artificial wait — show as soon as the video is ready
+const MIN_LOADER_MS = 3000; // brand loader shows up to 3 seconds max; video behind it at 70% opacity
 
 export default function MastheadHero() {
   const [videoOk, setVideoOk] = useState(false);
@@ -94,10 +94,10 @@ export default function MastheadHero() {
         </p>
       </div>
 
-      {/* 2s brand loader, gone once the video is real and 2s have passed */}
+      {/* brand loader: video (70% opacity) behind semi-transparent overlay, max 3s */}
       <div
         aria-hidden
-        className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-ink-900/30 transition-opacity duration-700 ${ready ? "opacity-0" : "opacity-100"}`}
+        className={`pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-ink-900/30 transition-opacity duration-700 ${loaderDone ? "opacity-0" : "opacity-100"}`}
       >
         <div className="animate-pulse font-script text-4xl tracking-[3px] text-fire-1">Burning Bush Altar</div>
       </div>
