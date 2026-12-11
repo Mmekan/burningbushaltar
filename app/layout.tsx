@@ -3,6 +3,7 @@ import { Great_Vibes, Goldman } from "next/font/google";
 import "./globals.css";
 import TabBar from "@/components/TabBar";
 import ThemeToggle from "@/components/ThemeToggle";
+import ForceHome from "@/components/ForceHome";
 
 const script = Great_Vibes({ subsets: ["latin"], weight: ["400"], variable: "--font-script" });
 const goldman = Goldman({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-display" });
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="bg-ink-900 text-body font-sans pb-28">
+        <ForceHome />
         {children}
         <ThemeToggle />
         <TabBar />
