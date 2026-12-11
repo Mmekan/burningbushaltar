@@ -10,33 +10,13 @@ export default function Home() {
       <MastheadHero />
 
       {/* About section now has the video */}
-      <section
-        id="about"
-        className="relative mx-4 mt-8 overflow-hidden rounded-3xl p-6 text-center min-h-[280px] flex flex-col items-center justify-center"
-      >
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden
-          className="absolute inset-0 h-full w-full object-cover"
-        >
-          <source src="/media/exp1.mp4" type="video/mp4" />
-        </video>
-
-        {/* Strong overlay so text stays readable in both themes */}
-        <div className="absolute inset-0 bg-black/60 light:bg-black/70" />
-
-        <div className="relative z-10">
-          <h2 className="font-script text-4xl text-white">About</h2>
-          <p className="mx-auto mt-4 max-w-[600px] text-base leading-relaxed text-white/90 sm:text-lg">
-            Setting Men Ablaze and Returning them with An Encounter as gods. Through Worship, Prayer,
-            and the Word of God, creating an atmosphere for divine encounters that transform lives and
-            ignite a passion for God's presence.
-          </p>
-        </div>
+      <section id="about" className="relative mx-4 mt-8 overflow-hidden rounded-3xl glass p-6 text-center">
+        <h2 className="font-script text-4xl text-white">About</h2>
+        <p className="mx-auto mt-4 max-w-[600px] text-base leading-relaxed text-white/85 sm:text-lg">
+          Setting Men Ablaze and Returning them with An Encounter as gods. Through Worship, Prayer,
+          and the Word of God, creating an atmosphere for divine encounters that transform lives and
+          ignite a passion for God's presence.
+        </p>
       </section>
 
       <section className="mx-4 mt-4 rounded-3xl glass p-6 text-center">
