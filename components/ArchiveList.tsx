@@ -6,22 +6,28 @@ type Month = { year: string; month: string; sets: { set: string; points: Point[]
 type Initial = { year?: string; month?: string; set?: string };
 
 export default function ArchiveList({ months, initial = {} }: { months: Month[]; initial?: Initial }) {
-  const valid = months.find((m) => m.year === initial.year && m.month === initial.month);
+const valid = months.find((m) => m.year === initial.year && m.month === initial.month);
 
-  const [year, setYear] = useState(valid?.year ?? initial.year ?? months[0]?.year ?? "");
-  const [month, setMonth] = useState(valid?.month ?? initial.month ?? months[0]?.month ?? "");
-  const [set, setSet] = useState(
-    valid?.sets.some((s) => s.set === initial.set) ? initial.set! : ""
-  );
-  const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState<Set<string>>(new Set());
-
-  // When deep-linked, make sure the correct set is selected after data loads
+const [year, setYear] = useState(valid?.year ?? initial.year ?? months[0]?.year ?? "");
+const [month, setMonth] = useState(valid?.month ?? initial.month ?? months[0]?.month ?? "");
+const [set, setSet] = useState(
+  valid?.sets.some((s) => s.set === initial.set) ? initial.set! : ""
+);
+const [query, setQuery] = useState("");
+const [picked, setPicked] = useState<Set<string>>(new Set());
+  // Fully sync filters when the URL query changes (this is the key fix)
   useEffect(() => {
-    if (initial.set && valid?.sets.some((s) => s.set === initial.set)) {
-      setSet(initial.set);
-    }
-  }, [initial.set, valid]);
+      if (initial.year && initial.month) {
+        setYear(initial.year);
+        setMonth(initial.month);
+
+        if (initial.set && valid?.sets.some((s) => s.set === initial.set)) {
+          setSet(initial.set);
+        } else {
+          setSet("");
+        }
+      }
+  }, [initial.year, initial.month, initial.set, valid]);
 
   const monthOptions = months.filter((m) => m.year === year);
   const sets = months.find((m) => m.year === year && m.month === month)?.sets ?? [];

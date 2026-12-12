@@ -23,11 +23,18 @@ export default async function Archive({
       {quick.set && (
         <Link
           href={`/archive?y=${quick.year}&m=${encodeURIComponent(quick.month)}&set=${encodeURIComponent(quick.set)}`}
-          className="mt-4 block rounded-3xl glass p-5 text-center"
+          className="mt-4 block rounded-3xl glass p-5 text-center active:scale-[0.98] transition-transform"
         >
-          <p className="text-[10px] uppercase tracking-[0.2em] text-muted">Quick prayer — tap to open the full list</p>
-          <p className="mt-2 text-base italic leading-relaxed text-white">“{quick.text}”</p>
-          <small className="mt-2 block text-xs text-fire-1">{quick.month} {quick.year}{quick.set ? ` · ${quick.set}` : ""}</small>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-muted">
+            Tap to open
+          </p>
+          <p className="mt-2 text-base italic leading-relaxed text-white">
+            “{quick.text}”
+          </p>
+          <small className="mt-2 block text-xs text-fire-1">
+            {quick.month} {quick.year}
+            {quick.set ? ` · ${quick.set}` : ""}
+          </small>
         </Link>
       )}
       <ArchiveList
